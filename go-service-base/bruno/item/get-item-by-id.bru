@@ -1,0 +1,15 @@
+meta {
+  name: Get Item By ID
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/items/{{targetItemId}}
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

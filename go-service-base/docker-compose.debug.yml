@@ -1,0 +1,17 @@
+version: "3.8"
+
+# Override para debug: docker-compose -f docker-compose.yml -f docker-compose.debug.yml up --build
+# Sobe a api com dlv headless em :2345 em vez do binário compilado.
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile.debug
+    ports:
+      - "8080:8080"
+      - "2345:2345"
+    # delve precisa de ptrace, que fica bloqueado por padrão no Docker.
+    cap_add:
+      - SYS_PTRACE
+    security_opt:
+      - "seccomp:unconfined"

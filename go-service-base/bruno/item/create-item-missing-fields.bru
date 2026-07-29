@@ -1,0 +1,22 @@
+meta {
+  name: Create Item - Missing Fields
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/items
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "",
+    "code": ""
+  }
+}

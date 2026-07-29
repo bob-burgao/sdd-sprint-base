@@ -1,0 +1,15 @@
+meta {
+  name: Get Item By ID - Not Found
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/items/does-not-exist
+  body: none
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}

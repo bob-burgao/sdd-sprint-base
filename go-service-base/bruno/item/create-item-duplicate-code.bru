@@ -1,0 +1,22 @@
+meta {
+  name: Create Item - Duplicate Code
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/items
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
+
+body:json {
+  {
+    "name": "Example item (duplicate)",
+    "code": "item:example"
+  }
+}

@@ -1,0 +1,20 @@
+meta {
+  name: Find Items Paginated - No Filter
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/v1/items/paginated?page=1&size=10
+  body: none
+  auth: bearer
+}
+
+params:query {
+  page: 1
+  size: 10
+}
+
+auth:bearer {
+  token: {{accessToken}}
+}
