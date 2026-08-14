@@ -14,6 +14,8 @@ Specs de feature/change/fix vivem em `docs/features/sprints/sprint-<NN>-<slug>/{
 
 **Nunca implementar código sem que a spec da feature já exista em `docs/features/sprints/<sprint-atual>/features/<feature>.md` (ou `changes/`/`fix/`, conforme o tipo) e tenha sido aprovada pelo usuário.** Se uma regra de negócio necessária não estiver `✅ CONFIRMADO` na spec, **parar e perguntar** — nunca assumir. Ver seção "Convenção de status" do guia de metodologia.
 
+**Nunca executar comando git (commit, push, reset, checkout, clean, branch -D etc.) neste repositório sem permissão explícita do usuário para aquela ação específica.**
+
 ## Stack
 
 Go 1.24+ · `gofiber/fiber/v2` · `lib/pq` (Postgres, `database/sql`) · `redis/go-redis/v9` · `golang-jwt/jwt/v5` · `golang.org/x/crypto/bcrypt` · `caarlos0/env` + `joho/godotenv` · `rs/zerolog` · `google/uuid`.

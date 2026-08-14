@@ -16,6 +16,7 @@ Projeto base para um novo serviço/API em Go, desenvolvido seguindo o ciclo SDD 
 - [`docs/features/sprints/00-SPRINTS.md`](docs/features/sprints/00-SPRINTS.md) — índice de sprints (qual está em andamento, convenção de pastas)
 - [`docs/features/sprints/sprint-00-exemplo/features/new-item.md`](docs/features/sprints/sprint-00-exemplo/features/new-item.md) — spec do módulo de exemplo
 - [`docs/features/decision-log.md`](docs/features/decision-log.md) — histórico de decisões técnicas/negócio (append-only)
+- [`docs/features/implementation-sequence.md`](docs/features/implementation-sequence.md) — estado atual do código
 
 Antes de alterar comportamento de uma feature já implementada, siga a Fase 5 (Evolução) do guia: registre a mudança no `decision-log.md` antes de editar a spec ou o código.
 
