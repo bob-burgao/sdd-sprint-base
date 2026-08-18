@@ -489,6 +489,31 @@ func RequireGlobalAdmin() fiber.Handler {
         return c.Next()
     }
 }
+
+const internalServiceKeyHeader = "X-Internal-Api-Key"
+
+// RequireInternalServiceKey protege rotas chamadas por OUTRO SERVIÇO (nunca
+// por um usuário final) — comparação simples do header X-Internal-Api-Key
+// contra config.InternalServiceAPIKey, um segredo único compartilhado por
+// toda a plataforma (não é JWT de usuário, não passa por
+// JWTAuthMiddleware/RequireAnyPermission). Mesmo padrão já em produção no
+// endpoint interno de auditoria (audit-service, POST /api/v1/audit-logs);
+// aqui é só a versão formalizada no scaffold, para qualquer serviço reaproveitar.
+//
+// Uso pretendido: só chamadas de LEITURA/validação entre serviços (ex.: um
+// serviço confirma que um ID referenciado existe em outro, antes de gravar
+// uma referência fraca). Nunca usar para expor escrita cross-serviço — rota
+// de escrita continua exigindo JWT de usuário real (JWTAuthMiddleware) ou
+// permanece 100% interna ao próprio serviço.
+func RequireInternalServiceKey(config *cfg.Environment) fiber.Handler {
+    return func(c *fiber.Ctx) error {
+        key := c.Get(internalServiceKeyHeader)
+        if key == "" || config.InternalServiceAPIKey == "" || key != config.InternalServiceAPIKey {
+            return c.Status(common.ErrorUnauthorized.HTTPCode).JSON(common.ErrorUnauthorized)
+        }
+        return c.Next()
+    }
+}
 ```
 
 ---
@@ -852,8 +877,14 @@ type Environment struct {
     JWTSecretKey         string `env:"JWT_SECRET_KEY"          envDefault:"supersecretkey"`
     JWTAccessTokenExpiry int    `env:"JWT_ACCESS_TOKEN_EXPIRY" envDefault:"15"`
 
-    // Client credentials (validação de client secret entre serviços)
-    ClientSecrets string `env:"CLIENT_SECRETS" envDefault:""`
+    // Chamada serviço-a-serviço (leitura/validação interna, nunca para escrita
+    // cross-serviço) — ver RequireInternalServiceKey em middleware/auth.go.
+    // Segredo único, compartilhado por toda a plataforma (mesmo valor em todo
+    // serviço que chama ou é chamado por outro serviço internamente) — não é
+    // um segredo por par de serviços. Substitui o antigo campo `ClientSecrets`
+    // (nunca chegou a ser implementado em nenhum serviço; ver decision-log
+    // deste scaffold).
+    InternalServiceAPIKey string `env:"INTERNAL_SERVICE_API_KEY" envDefault:""`
 }
 ```
 
@@ -2037,8 +2068,9 @@ REDIS_DB=0
 JWT_SECRET_KEY=supersecretkey_change_in_production
 JWT_ACCESS_TOKEN_EXPIRY=15
 
-# Client credentials (para autenticação entre serviços)
-CLIENT_SECRETS=
+# Chamada interna serviço-a-serviço (leitura/validação, um único segredo
+# compartilhado por toda a plataforma — ver RequireInternalServiceKey)
+INTERNAL_SERVICE_API_KEY=changeme
 ```
 
 ---

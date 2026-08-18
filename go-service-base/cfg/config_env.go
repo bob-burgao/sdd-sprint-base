@@ -20,4 +20,5 @@ type Environment struct {
 	JWTSecretKey          string `env:"JWT_SECRET_KEY"           envDefault:"supersecretkey"`
 	JWTAccessTokenExpiry  int    `env:"JWT_ACCESS_TOKEN_EXPIRY"  envDefault:"15"`
 	JWTRefreshTokenExpiry int    `env:"JWT_REFRESH_TOKEN_EXPIRY" envDefault:"43200"`
+	InternalServiceAPIKey string `env:"INTERNAL_SERVICE_API_KEY" envDefault:""`
 }

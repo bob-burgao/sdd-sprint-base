@@ -23,8 +23,9 @@ type Claims struct {
 }
 
 const (
-	authorizationHeader = "Authorization"
-	bearerPrefix        = "Bearer "
+	authorizationHeader      = "Authorization"
+	bearerPrefix             = "Bearer "
+	internalServiceKeyHeader = "X-Internal-Api-Key"
 )
 
 // JWTAuthMiddleware valida o token JWT e popula c.Locals com as claims.
@@ -115,6 +116,29 @@ func RequireGlobalAdmin() fiber.Handler {
 	return func(c *fiber.Ctx) error {
 		if !IsGlobalAdmin(c) {
 			return c.Status(common.ErrorForbidden.HTTPCode).JSON(common.ErrorForbidden)
+		}
+		return c.Next()
+	}
+}
+
+// RequireInternalServiceKey protege rotas chamadas por OUTRO SERVIÇO (nunca
+// por um usuário final) — comparação simples do header X-Internal-Api-Key
+// contra config.InternalServiceAPIKey, um segredo único compartilhado por
+// toda a plataforma (não é JWT de usuário, não passa por
+// JWTAuthMiddleware/RequireAnyPermission). Mesmo padrão já em produção no
+// endpoint interno de auditoria (audit-service, POST /api/v1/audit-logs);
+// aqui é só a versão formalizada no scaffold, para qualquer serviço reaproveitar.
+//
+// Uso pretendido: só chamadas de LEITURA/validação entre serviços (ex.: um
+// serviço confirma que um ID referenciado existe em outro, antes de gravar
+// uma referência fraca). Nunca usar para expor escrita cross-serviço — rota
+// de escrita continua exigindo JWT de usuário real (JWTAuthMiddleware) ou
+// permanece 100% interna ao próprio serviço.
+func RequireInternalServiceKey(config *cfg.Environment) fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		key := c.Get(internalServiceKeyHeader)
+		if key == "" || config.InternalServiceAPIKey == "" || key != config.InternalServiceAPIKey {
+			return c.Status(common.ErrorUnauthorized.HTTPCode).JSON(common.ErrorUnauthorized)
 		}
 		return c.Next()
 	}
